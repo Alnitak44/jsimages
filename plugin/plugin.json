@@ -1,0 +1,15 @@
+{
+  "packageVersion": 1,
+  "runtime": "http-v2",
+  "entry": "uploader.json",
+  "id": "io.github.alnitak44.picora.jsimages",
+  "name": "JSimages 图床",
+  "version": "1.0.0-beta.1",
+  "description": "连接自建的 JSimages（Cloudflare R2 图床）服务，支持无需认证与账号密码两种上传方式。",
+  "author": "Alnitak44",
+  "homepage": "https://github.com/0-RTT/JSimages",
+  "repository": "https://github.com/Alnitak44/picora-plugin-jsimages",
+  "icon": "assets/icon.svg",
+  "mark": "JS",
+  "color": "#E0641A"
+}

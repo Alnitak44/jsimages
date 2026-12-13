@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "requires": ["auth-modes", "response-conditions"],
+  "permissions": {
+    "network": ["config.baseUrl"],
+    "readSelectedFile": true,
+    "allowInsecureHttp": false
+  },
+  "config": [
+    {
+      "key": "baseUrl",
+      "label": "服务地址",
+      "type": "text",
+      "role": "endpoint",
+      "required": true,
+      "hint": "JSimages 站点地址，例如 https://img.example.workers.dev；填你部署时绑定的域名，末尾不要带 /upload"
+    }
+  ],
+  "authModes": [
+    {
+      "id": "guest",
+      "label": "无需认证（站点未开启访客验证）",
+      "config": [],
+      "upload": {
+        "method": "POST",
+        "url": "${normalizeBaseUrl(config.baseUrl)}/upload",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": {
+          "type": "multipart",
+          "fileField": "file"
+        },
+        "response": {
+          "successStatuses": [200],
+          "success": {
+            "path": "data",
+            "exists": true
+          },
+          "errorMessage": "error",
+          "url": "data"
+        },
+        "followRedirects": false,
+        "timeoutSeconds": 120,
+        "errors": {
+          "400": "上传请求无效：文件为空或表单无法解析",
+          "401": "站点已开启访客验证，请改用「账号密码」方式并填写用户名和密码",
+          "413": "文件超过站点配置的大小限制（MAX_SIZE_MB）",
+          "415": "文件类型不在站点白名单内（jpg/jpeg/png/gif/webp/bmp/svg/mp4/avi/mov/webm）",
+          "500": "JSimages 服务端异常，请查看 Worker 日志"
+        }
+      }
+    },
+    {
+      "id": "basic",
+      "label": "账号密码（站点开启访客验证）",
+      "config": [
+        {
+          "key": "username",
+          "label": "访客用户名",
+          "type": "text",
+          "role": "account",
+          "required": true,
+          "hint": "部署时设置的 USERNAME"
+        },
+        {
+          "key": "password",
+          "label": "访客密码",
+          "type": "secret",
+          "required": true,
+          "hint": "部署时设置的 PASSWORD；本地保存，不会以明文写入日志"
+        }
+      ],
+      "upload": {
+        "method": "POST",
+        "url": "${normalizeBaseUrl(config.baseUrl)}/upload",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "${basicAuth(config.username,config.password)}"
+        },
+        "body": {
+          "type": "multipart",
+          "fileField": "file"
+        },
+        "response": {
+          "successStatuses": [200],
+          "success": {
+            "path": "data",
+            "exists": true
+          },
+          "errorMessage": "error",
+          "url": "data"
+        },
+        "followRedirects": false,
+        "timeoutSeconds": 120,
+        "errors": {
+          "400": "上传请求无效：文件为空或表单无法解析",
+          "401": "用户名或密码不正确，请与部署时的 USERNAME / PASSWORD 核对",
+          "413": "文件超过站点配置的大小限制（MAX_SIZE_MB）",
+          "415": "文件类型不在站点白名单内（jpg/jpeg/png/gif/webp/bmp/svg/mp4/avi/mov/webm）",
+          "500": "JSimages 服务端异常，请查看 Worker 日志"
+        }
+      }
+    }
+  ]
+}
