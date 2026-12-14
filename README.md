@@ -1,4 +1,4 @@
-# picora-plugin-jsimages
+# jsimages
 
 [Picora](https://github.com/Alnitak44/Picora) 的 [JSimages](https://github.com/0-RTT/JSimages)（Cloudflare R2 图床）插件源码。
 
